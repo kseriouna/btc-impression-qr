@@ -95,6 +95,10 @@
             break-inside: avoid;
         }
 
+        #message {
+            display: none;
+        }
+
     }
 
 </style>
@@ -107,7 +111,7 @@
 
     <h1>BT CONTROLES</h1>
 
-    <img id="qr" alt="QR code de test">
+    <img id="qr" alt="QR code de réception">
 
     <div id="client"></div>
 
@@ -134,12 +138,13 @@
     const client = parametres.get("client");
     const reception = parametres.get("reception");
     const date = parametres.get("date");
+    const lienQR = parametres.get("qr");
 
     const qr = document.getElementById("qr");
     const bouton = document.getElementById("btnImprimer");
     const message = document.getElementById("message");
 
-    if (client && reception && date) {
+    if (client && reception && date && lienQR) {
 
         document.getElementById("client").textContent =
             "Client : " + client;
@@ -156,28 +161,50 @@
             window.location.pathname
         );
 
-        qr.onload = function() {
+        try {
 
-            bouton.disabled = false;
+            const urlQR = new URL(lienQR);
 
-            setTimeout(function() {
-                window.print();
-            }, 1000);
+            if (
+                urlQR.origin !== "https://quickchart.io" ||
+                urlQR.pathname !== "/qr"
+            ) {
+                throw new Error("Lien QR non autorisé");
+            }
 
-        };
+            urlQR.searchParams.set("size", "1000");
+            urlQR.searchParams.set("format", "png");
 
-        qr.onerror = function() {
+            qr.onload = function() {
+
+                bouton.disabled = false;
+
+                setTimeout(function() {
+                    window.print();
+                }, 1000);
+
+            };
+
+            qr.onerror = function() {
+
+                message.textContent =
+                    "Impossible de charger le QR code.";
+
+            };
+
+            qr.src = urlQR.toString();
+
+        } catch (erreur) {
+
             message.textContent =
-                "Impossible de charger le QR code.";
-        };
+                "Le lien du QR code est invalide.";
 
-        qr.src =
-            "https://quickchart.io/qr?size=1000&format=png&text=TEST";
+        }
 
     } else {
 
         message.textContent =
-            "Aucune réception transmise par Power Apps.";
+            "Informations de réception manquantes.";
 
     }
 
@@ -185,6 +212,7 @@
 
 </body>
 </html>
+
 
 
 
