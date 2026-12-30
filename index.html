@@ -58,6 +58,7 @@
         font-size: 38px;
         font-weight: bold;
         color: #203B53;
+        overflow-wrap: anywhere;
     }
 
     button {
@@ -69,6 +70,10 @@
         border-radius: 8px;
         margin-top: 30px;
         cursor: pointer;
+    }
+
+    button:disabled {
+        opacity: 0.5;
     }
 
     @page {
@@ -102,43 +107,84 @@
 
     <h1>BT CONTROLES</h1>
 
-    <img id="qr"
-         alt="QR code de test"
-         src="https://quickchart.io/qr?size=1000&format=png&text=TEST">
+    <img id="qr" alt="QR code de test">
 
-    <div id="client">
-        Client : TEST
-    </div>
+    <div id="client"></div>
 
-    <div id="date">
-        30/12/2026
-    </div>
+    <div id="date"></div>
 
-    <div id="reception">
-        Réception n° : TEST-001
-    </div>
+    <div id="reception"></div>
 
 </div>
 
-<button onclick="window.print()">
+<p id="message"></p>
+
+<button id="btnImprimer"
+        onclick="window.print()"
+        disabled>
     IMPRIMER
 </button>
 
 <script>
 
-    window.addEventListener("load", function() {
+    const parametres = new URLSearchParams(
+        window.location.hash.substring(1)
+    );
 
-        setTimeout(function() {
+    const client = parametres.get("client");
+    const reception = parametres.get("reception");
+    const date = parametres.get("date");
 
-            window.print();
+    const qr = document.getElementById("qr");
+    const bouton = document.getElementById("btnImprimer");
+    const message = document.getElementById("message");
 
-        }, 1000);
+    if (client && reception && date) {
 
-    });
+        document.getElementById("client").textContent =
+            "Client : " + client;
+
+        document.getElementById("date").textContent =
+            date;
+
+        document.getElementById("reception").textContent =
+            "Réception n° : " + reception;
+
+        history.replaceState(
+            null,
+            "",
+            window.location.pathname
+        );
+
+        qr.onload = function() {
+
+            bouton.disabled = false;
+
+            setTimeout(function() {
+                window.print();
+            }, 1000);
+
+        };
+
+        qr.onerror = function() {
+            message.textContent =
+                "Impossible de charger le QR code.";
+        };
+
+        qr.src =
+            "https://quickchart.io/qr?size=1000&format=png&text=TEST";
+
+    } else {
+
+        message.textContent =
+            "Aucune réception transmise par Power Apps.";
+
+    }
 
 </script>
 
 </body>
 </html>
+
 
 
